@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Simulação Interativa - Fluxo de Empréstimo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+       
+        :root {
+            --azul: #1e40af;
+        }
+       
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(180deg, #0f172a 0%, #1e2937 100%);
+            color: #e2e8f0;
+        }
+       
+        .box-fluxo {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+       
+        .box-fluxo:hover {
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 0 30px rgb(59 130 246);
+        }
+       
+        .personagem {
+            animation: bounce 2s infinite;
+        }
+       
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+       
+        .print-only {
+            display: none;
+        }
+       
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+        }
+       
+        h1, h2 {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full bg-slate-900 rounded-3xl shadow-2xl overflow-hidden border-4 border-blue-500">
+       
+        <!-- HEADER -->
+        <div class="bg-blue-600 py-6 px-8 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-4xl">📋</div>
+                <div>
+                    <h1 class="text-3xl font-bold tracking-widest">FLUXO DE EMPRÉSTIMO</h1>
+                    <p class="text-blue-200 text-sm">Simulação Interativa • Modo Aventura</p>
+                </div>
+            </div>
+            <div id="header-responsavel" class="hidden text-right">
+                <p class="text-xs text-blue-200">RESPONSÁVEL</p>
+                <p id="nome-responsavel" class="text-xl font-bold"></p>
+            </div>
+        </div>
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div id="tela" class="p-8 min-h-[520px]">
+            <!-- TELA 1: IDENTIFICAÇÃO -->
+            <div id="tela-ident" class="space-y-8">
+                <div class="text-center">
+                    <div class="inline-flex items-center gap-3 bg-slate-800 px-8 py-4 rounded-3xl">
+                        <span class="text-5xl">🧑‍💼</span>
+                        <div>
+                            <h2 class="text-2xl font-bold">Bem-vindo ao Espaço!</h2>
+                            <p class="text-slate-400">Identifique-se para iniciar a simulação</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="max-w-md mx-auto bg-slate-800 p-8 rounded-3xl">
+                    <div class="space-y-6">
+                        <div>
+                            <label class="block text-sm mb-2 text-blue-300">PRINCIPAL RESPONSÁVEL PELO EMPRÉSTIMO</label>
+                            <input id="nome-responsavel-input" type="text"
+                                   class="w-full bg-slate-900 border border-blue-400 focus:border-blue-500 rounded-2xl px-6 py-4 text-lg outline-none"
+                                   placeholder="Digite seu nome" value="Vulgo Da7">
+                        </div>
+                       
+                        <div>
+                            <label class="block text-sm mb-3 text-blue-300">TIPO DE RESPONSÁVEL</label>
+                            <div class="grid grid-cols-2 gap-4">
+                                <button onclick="selecionarTipo(this)" data-tipo="Articulador"
+                                        class="tipo-btn bg-emerald-600 hover:bg-emerald-700 text-white py-6 rounded-3xl font-bold text-lg transition-all active:scale-95">
+                                    🎯 ARTICULADOR<br><span class="text-xs opacity-75">(Principal)</span>
+                                </button>
+                                <button onclick="selecionarTipo(this)" data-tipo="Educador"
+                                        class="tipo-btn bg-amber-600 hover:bg-amber-700 text-white py-6 rounded-3xl font-bold text-lg transition-all active:scale-95">
+                                    📚 EDUCADOR<br><span class="text-xs opacity-75">(Secundário)</span>
+                                </button>
+                            </div>
+                        </div>
+                        <button onclick="iniciarSimulacao()"
+                                class="w-full bg-white text-slate-900 py-6 rounded-3xl font-bold text-2xl hover:bg-yellow-300 transition-all active:scale-95 shadow-lg">
+                            ✅ COMEÇAR SIMULAÇÃO
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- TELAS DA SIMULAÇÃO (dinâmicas) -->
+            <div id="tela-simulacao" class="hidden">
+                <!-- Cabeçalho da simulação -->
+                <div class="flex justify-between items-center mb-6 bg-slate-800 px-6 py-3 rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <div id="avatar-jovem" class="w-10 h-10 bg-orange-400 rounded-2xl flex items-center justify-center text-2xl personagem">👦</div>
+                        <div>
+                            <p class="text-xs text-orange-300">JOVEM SOLICITANTE</p>
+                            <p id="nome-jovem" class="font-bold">João </p>
+                        </div>
+                    </div>
+                   
+                    <div class="flex items-center gap-2 text-xs bg-slate-700 px-4 py-2 rounded-3xl">
+                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                        <span id="status-equip">Em andamento</span>
+                    </div>
+                </div>
+                <!-- Área narrativa -->
+                <div id="narrativa"
+                     class="min-h-[220px] bg-slate-800 rounded-3xl p-8 mb-6 text-lg leading-relaxed border border-slate-700">
+                </div>
+                <!-- Ilustração do momento -->
+                <div id="ilustracao"
+                     class="h-40 bg-slate-950 rounded-3xl flex items-center justify-center text-8xl mb-6 border-2 border-dashed border-blue-400">
+                </div>
+                <!-- Opções de ação -->
+                <div id="opcoes" class="grid grid-cols-2 gap-4">
+                    <!-- Botões dinâmicos aqui -->
+                </div>
+                <!-- Barra de progresso -->
+                <div class="mt-8">
+                    <div class="flex justify-between text-[10px] text-slate-500 mb-1 px-1">
+                        <span>Passo <span id="passo-atual">1</span>/12</span>
+                        <span id="nome-passo">Identificação</span>
+                    </div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-blue-500 w-1/12 transition-all"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- FOOTER CONTROLE -->
+        <div class="bg-slate-950 px-8 py-5 flex items-center justify-between text-xs border-t border-slate-700">
+            <button onclick="reiniciarSimulacao()"
+                    class="no-print flex items-center gap-2 px-6 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-2xl transition-all">
+                🔄 REINICIAR
+            </button>
+
+            <button id="btn-voltar"
+                    onclick="voltarPasso()"
+                    class="no-print hidden flex items-center gap-2 px-6 py-3 bg-slate-600 hover:bg-slate-700 text-white rounded-2xl transition-all">
+                ← VOLTAR
+            </button>
+           
+            <div onclick="mostrarLog()"
+                 class="cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white">
+                📜 <span id="contagem-log">0</span> ações registradas
+            </div>
+           
+            <button onclick="finalizarESalvar()"
+                    id="btn-finalizar"
+                    class="no-print hidden px-8 py-3 bg-green-500 hover:bg-green-600 text-white rounded-2xl font-bold transition-all">
+                📄 GERAR RELATÓRIO
+            </button>
+        </div>
+    </div>
+
+    <!-- RELATÓRIO PARA IMPRESSÃO (escondido) -->
+    <div id="relatorio-print" class="print-only fixed inset-0 bg-white text-black p-12 hidden">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-12">
+                <div class="inline-flex items-center gap-4">
+                    <span class="text-6xl">📋</span>
+                    <div>
+                        <h1 class="text-4xl font-bold tracking-widest">RELATÓRIO OFICIAL DE EMPRÉSTIMO</h1>
+                        <p class="text-sm text-slate-600">Simulação Interativa • Espaço Jovem</p>
+                    </div>
+                </div>
+            </div>
+           
+            <div class="grid grid-cols-2 gap-8 mb-10">
+                <div>
+                    <p class="text-xs uppercase tracking-widest">Responsável</p>
+                    <p id="print-responsavel" class="text-2xl font-bold"></p>
+                    <p id="print-tipo" class="text-lg"></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs uppercase tracking-widest">Data da simulação</p>
+                    <p id="print-data" class="text-2xl font-bold"></p>
+                </div>
+            </div>
+           
+            <div>
+                <p class="text-xs uppercase mb-3">📍 TRAJETO COMPLETO</p>
+                <div id="print-log" class="space-y-4 text-sm"></div>
+            </div>
+           
+            <div class="mt-16 border-t pt-8 text-center text-xs">
+                <p class="font-bold">✅ Empréstimo registrado com sucesso</p>
+                <p class="mt-6 text-[10px]">Assinatura digital: <span id="print-assinatura"></span></p>
+            </div>
+           
+            <div class="mt-20 text-center text-[10px] text-slate-500">
+                Este relatório pode ser impresso ou salvo como PDF
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA DE ALERTA COORDENAÇÃO -->
+    <div id="alerta-coordenacao" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+        <div class="bg-red-700 rounded-3xl p-12 max-w-lg text-center shadow-2xl border-4 border-red-500">
+            <div class="text-9xl mb-6 animate-pulse">🚨</div>
+            <h2 class="text-4xl font-bold mb-4 text-white">ALERTA VERMELHO!</h2>
+            <p class="text-2xl text-white mb-6">Equipamento <strong>NÃO foi devolvido</strong> no dia seguinte.</p>
+            <p class="text-xl text-red-200 mb-10">Avisar a Coordenação <strong>IMEDIATAMENTE</strong> para providências.</p>
+            <button onclick="notificarCoordenacaoEContinuar()" 
+                    class="w-full bg-white text-red-700 py-6 rounded-3xl font-bold text-2xl hover:bg-amber-300 transition-all">
+                📢 NOTIFICAR COORDENAÇÃO AGORA
+            </button>
+        </div>
+    </div>
+
+    <!-- PÁGINA DE PREENCHIMENTO DO ANEXO 9 -->
+    <div id="form-devolucao" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+        <div class="bg-emerald-700 rounded-3xl p-10 max-w-lg w-full text-center shadow-2xl border-4 border-emerald-500">
+            <div class="text-6xl mb-6">📋</div>
+            <h2 class="text-3xl font-bold mb-2 text-white">Registro de Devolução</h2>
+            <p class="text-emerald-200 mb-8">Preenchimento do campo de devolução do Anexo 9</p>
+            
+            <div class="text-left mb-6">
+                <label class="block text-sm text-emerald-100 mb-1">Equipamento devolvido</label>
+                <div id="equip-devolucao" class="bg-emerald-800 text-white p-4 rounded-2xl text-lg font-medium"></div>
+            </div>
+            
+            <div class="text-left mb-6">
+                <label class="block text-sm text-emerald-100 mb-2">Condição da devolução</label>
+                <select id="condicao-devolucao" 
+                        class="w-full bg-emerald-800 text-white p-4 rounded-2xl text-lg outline-none focus:ring-2 focus:ring-emerald-400">
+                    <option value="Intacto / Perfeito estado">Intacto / Perfeito estado</option>
+                    <option value="Com desgaste normal">Com desgaste normal</option>
+                    <option value="Danificado leve">Danificado leve</option>
+                    <option value="Danificado grave">Danificado grave</option>
+                </select>
+            </div>
+            
+            <div class="text-left mb-8">
+                <label class="block text-sm text-emerald-100 mb-2">Observações pertinentes</label>
+                <textarea id="obs-devolucao" rows="4"
+                          class="w-full bg-emerald-800 text-white p-4 rounded-2xl text-base outline-none focus:ring-2 focus:ring-emerald-400 resize-y"
+                          placeholder="Ex: Funcionando perfeitamente, pequenos arranhões na tela, sem problemas..."></textarea>
+            </div>
+            
+            <button onclick="confirmarDevolucao()" 
+                    class="w-full bg-white text-emerald-700 py-6 rounded-3xl font-bold text-2xl hover:bg-amber-300 transition-all">
+                ✅ REGISTRAR NO ANEXO 9 E CONTINUAR
+            </button>
+        </div>
+    </div>
+
+    <!-- NOVA PÁGINA: DAR BAIXA NO CADERNO DE CONTROLE (acrescentada agora) -->
+    <div id="baixa-caderno" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
+        <div class="bg-indigo-700 rounded-3xl p-10 max-w-lg w-full text-center shadow-2xl border-4 border-indigo-500">
+            <div class="text-6xl mb-6">📖</div>
+            <h2 class="text-3xl font-bold mb-2 text-white">Dar Baixa no Caderno de Controle</h2>
+            <p class="text-indigo-200 mb-8">Recepção • Registro físico do retorno do equipamento</p>
+            
+            <div class="bg-indigo-800 rounded-2xl p-6 mb-8 text-left">
+                <p class="text-indigo-100">Equipamento: <span id="equip-baixa" class="font-medium"></span></p>
+                <p class="text-indigo-100 mt-2">Responsável: <span id="resp-baixa" class="font-medium"></span></p>
+            </div>
+            
+            <button onclick="confirmarBaixaCaderno()" 
+                    class="w-full bg-white text-indigo-700 py-6 rounded-3xl font-bold text-2xl hover:bg-amber-300 transition-all">
+                ✅ DAR BAIXA AGORA NO CADERNO
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ================== CONFIGURAÇÃO TAILWIND ==================
+        function initTailwind() {
+            tailwind.config = {
+                content: [],
+                theme: { extend: {} }
+            }
+        }
+        // ================== VARIÁVEIS GLOBAIS ==================
+        let responsavel = { nome: "", tipo: "" }
+        let jovemNome = "João Mendes"
+        let equipamento = "Notebook e carregador"
+        let logAcoes = []
+        let passoAtual = 0
+        let passos = [
+            { id: "chegada", nome: "Chegada do Jovem" },
+            { id: "registro", nome: "Registro Google Forms" },
+            { id: "prazo", nome: "Prazo de 2 dias" },
+            { id: "disponibilidade", nome: "Verificar Equipamento" },
+            { id: "indisponivel", nome: "Indisponível" },
+            { id: "prioridade", nome: "Definir Prioridade" },
+            { id: "durante2dias", nome: "Durante os 2 dias" },
+            { id: "agendar", nome: "Agendar Entrega" },
+            { id: "anexo9", nome: "Anexo 9" },
+            { id: "anexo10", nome: "Anexo 10 + Entrega" },
+            { id: "sinalizar", nome: "Sinalizar Grupo" },
+            { id: "devolucao", nome: "Devolução" },
+            { id: "fim", nome: "FIM" }
+        ]
+        let estadoAtual = "ident"
+        // ================== FUNÇÕES PRINCIPAIS ==================
+        function selecionarTipo(btn) {
+            document.querySelectorAll('.tipo-btn').forEach(b => {
+                b.classList.remove('ring-4', 'ring-offset-4', 'ring-offset-slate-900', 'ring-white')
+            })
+            btn.classList.add('ring-4', 'ring-offset-4', 'ring-offset-slate-900', 'ring-white')
+            responsavel.tipo = btn.dataset.tipo
+        }
+        function iniciarSimulacao() {
+            const nomeInput = document.getElementById('nome-responsavel-input').value.trim()
+            if (!nomeInput) {
+                alert("Por favor, digite seu nome!")
+                return
+            }
+            if (!responsavel.tipo) {
+                alert("Escolha se você é Articulador ou Educador!")
+                return
+            }
+            responsavel.nome = nomeInput
+            document.getElementById('nome-responsavel').textContent = responsavel.nome
+            document.getElementById('header-responsavel').classList.remove('hidden')
+            // Troca de tela
+            document.getElementById('tela-ident').classList.add('hidden')
+            document.getElementById('tela-simulacao').classList.remove('hidden')
+            document.getElementById('btn-voltar').classList.remove('hidden')
+            // Inicia simulação
+            logAcoes = []
+            passoAtual = 0
+            adicionarLog("Início da simulação", `Responsável: ${responsavel.nome} (${responsavel.tipo})`)
+           
+            jovemNome = prompt("Nome do jovem solicitante?", "João Mendes") || "João Mendes"
+            document.getElementById('nome-jovem').textContent = jovemNome
+            equipamento = prompt("Qual equipamento o jovem quer emprestar?", "Notebook e carregador") || "Notebook e carregador"
+            renderizarPasso("chegada")
+        }
+        function renderizarPasso(idPasso) {
+            estadoAtual = idPasso
+            passoAtual = passos.findIndex(p => p.id === idPasso)
+           
+            const narrativaEl = document.getElementById('narrativa')
+            const ilustracaoEl = document.getElementById('ilustracao')
+            const opcoesEl = document.getElementById('opcoes')
+           
+            // Atualiza progresso
+            document.getElementById('passo-atual').textContent = passoAtual + 1
+            document.getElementById('nome-passo').textContent = passos[passoAtual] ? passos[passoAtual].nome : "Final"
+            document.getElementById('progress-bar').style.width = `${Math.min(((passoAtual + 1) / 13) * 100, 100)}%`
+            opcoesEl.innerHTML = ""
+            switch (idPasso) {
+                case "chegada":
+                    narrativaEl.innerHTML = `👦 <strong>${jovemNome}</strong> acaba de chegar ao espaço e diz:<br><br>
+                    <span class="italic">"Olá! Quero fazer um empréstimo de <span class="text-yellow-300">${equipamento}</span>!"</span>`
+                    ilustracaoEl.innerHTML = `🧑‍🎓<br><span class="text-xs mt-4 block">Jovem com mochila</span>`
+                    criarBotoes([
+                        { texto: "✅ Atender o jovem", prox: "registro", cor: "emerald", log: `Solicitação recebida de ${jovemNome} - ${equipamento}` }
+                    ])
+                    break
+                case "registro":
+                    narrativaEl.innerHTML = `o jovem se identifica como <strong>${responsavel.nome}</strong> e você inicia o registro no computador da recepção.`
+                    ilustracaoEl.innerHTML = `💻📝`
+                    criarBotoes([
+                        { texto: "📋 Registrar no Google Forms", prox: "prazo", cor: "blue", log: "Registro realizado no Google Forms" }
+                    ])
+                    break
+                case "prazo":
+                    narrativaEl.innerHTML = `Você informa ao jovem:<br><br>
+                    <span class="text-blue-300">"Temos até 2 dias para responder (salvo acompanhamento do PVida e Ptrampo)."</span>`
+                    ilustracaoEl.innerHTML = `⏰`
+                    criarBotoes([
+                        { texto: "✅ Informar prazo", prox: "disponibilidade", cor: "blue", log: "Prazo de resposta informado ao jovem" }
+                    ])
+                    break
+                case "disponibilidade":
+                    narrativaEl.innerHTML = `Agora você verifica se o equipamento <strong>${equipamento}</strong> está disponível para o dia solicitado na planilha de empréstimos.`
+                    ilustracaoEl.innerHTML = `📦🔍`
+                    criarBotoes([
+                        { texto: "✅ SIM - Disponível", prox: "prioridade", cor: "emerald", log: "Equipamento disponível" },
+                        { texto: "❌ NÃO - Indisponível", prox: "indisponivel", cor: "red", log: "Equipamento indisponível" }
+                    ])
+                    break
+                case "indisponivel":
+                    narrativaEl.innerHTML = `Você explica ao jovem que o equipamento não está disponível e sugere uma nova data.`
+                    ilustracaoEl.innerHTML = `📅😕`
+                    criarBotoes([
+                        { texto: "🏁 Finalizar (sem empréstimo)", prox: "fim", cor: "red", log: "Indisponibilidade informada - FIM" }
+                    ])
+                    break
+                case "prioridade":
+                    narrativaEl.innerHTML = `Qual é a prioridade da solicitação de <strong>${jovemNome}</strong>?`
+                    ilustracaoEl.innerHTML = `🏆`
+                    criarBotoes([
+                        { texto: "🔴 PTRAMPO / PVida - Máxima", prox: "durante2dias", cor: "red", log: "Prioridade MÁXIMA (PTRAMPO/PVida)" },
+                        { texto: "🟠 Trabalho/Estudos não mapeados - Alta", prox: "durante2dias", cor: "orange", log: "Prioridade ALTA" },
+                        { texto: "🟡 Atividade coletiva casual - Média", prox: "durante2dias", cor: "yellow", log: "Prioridade MÉDIA" },
+                        { texto: "🟢 Lazer/Entretenimento - Mínima", prox: "durante2dias", cor: "emerald", log: "Prioridade MÍNIMA" }
+                    ])
+                    break
+                case "durante2dias":
+                    narrativaEl.innerHTML = `Nuh zé, 2 dias passou rápido, hora de responder o jovem, surgiu alguma solicitação mais prioritária?`
+                    ilustracaoEl.innerHTML = `📆⚠️`
+                    criarBotoes([
+                        { texto: "✅ SIM - Surgiu prioridade maior", prox: "indisponivel", cor: "red", log: "Nova solicitação prioritária durante 2 dias" },
+                        { texto: "❌ NÃO - Prosseguir", prox: "agendar", cor: "emerald", log: "Nenhuma prioridade maior nos 2 dias" }
+                    ])
+                    break
+                case "agendar":
+                    narrativaEl.innerHTML = `No segundo dia: você entra em contato com o jovem e agenda o empréstimo para o horário de encerramento.`
+                    ilustracaoEl.innerHTML = `📅✅`
+                    criarBotoes([
+                        { texto: "📅 Agendar entrega", prox: "anexo9", cor: "blue", log: "Empréstimo agendado" }
+                    ])
+                    break
+                case "anexo9":
+                    narrativaEl.innerHTML = `No ato da entrega: preencha o Anexo 9 (Formulário de Empréstimo).`
+                    ilustracaoEl.innerHTML = `📄✍️`
+                    criarBotoes([
+                        { texto: "✅ Preencher Anexo 9", prox: "anexo10", cor: "blue", log: "Anexo 9 preenchido" }
+                    ])
+                    break
+                case "anexo10":
+                    narrativaEl.innerHTML = `Preencha o Anexo 10 (Canhoto) e entregue uma via ao jovem.`
+                    ilustracaoEl.innerHTML = `📬👦`
+                    criarBotoes([
+                        { texto: "📨 Entregar via ao jovem", prox: "sinalizar", cor: "blue", log: "Anexo 10 preenchido e entregue" }
+                    ])
+                    break
+                case "sinalizar":
+                    narrativaEl.innerHTML = `Sinalize que o equipamento está saindo do espaço no grupo de colaboradores e registre no caderno de controle.`
+                    ilustracaoEl.innerHTML = `📱👥`
+                    criarBotoes([
+                        { texto: "✅ Sinalizar grupo", prox: "devolucao", cor: "blue", log: "Empréstimo sinalizado no grupo" }
+                    ])
+                    break
+                case "devolucao":
+                    narrativaEl.innerHTML = `no dia seguinte, o equipamento foi devolvido?`
+                    ilustracaoEl.innerHTML = `🔄📦`
+                    criarBotoes([
+                        { texto: "✅ SIM - Devolvido", prox: "", cor: "emerald", log: "Equipamento devolvido", onclick: () => { mostrarFormDevolucao(); } },
+                        { texto: "❌ NÃO - Não devolvido", prox: "", cor: "red", log: "Não devolvido → Passar para Coordenação", onclick: () => { document.getElementById('alerta-coordenacao').classList.remove('hidden'); } }
+                    ])
+                    break
+                case "fim":
+                    narrativaEl.innerHTML = `<span class="text-4xl">🎉</span><br><br>
+                    <strong>EMPRÉSTIMO FINALIZADO COM SUCESSO!</strong><br>
+                    Parabéns, <strong>${responsavel.nome}</strong>! Você concluiu todo o fluxo corretamente.`
+                    ilustracaoEl.innerHTML = `🏁🌟`
+                    document.getElementById('btn-finalizar').classList.remove('hidden')
+                    adicionarLog("FIM", "Simulação concluída com sucesso")
+                    return
+            }
+        }
+        function criarBotoes(botoes) {
+            const opcoesEl = document.getElementById('opcoes')
+            opcoesEl.innerHTML = ""
+           
+            botoes.forEach(btn => {
+                const botao = document.createElement('button')
+                botao.className = `box-fluxo col-span-1 bg-${btn.cor}-600 hover:bg-${btn.cor}-700 py-7 rounded-3xl font-bold text-lg transition-all active:scale-95 shadow-xl`
+                botao.innerHTML = btn.texto
+                if (btn.prox) {
+                    botao.onclick = () => {
+                        adicionarLog("AÇÃO", btn.log)
+                        renderizarPasso(btn.prox)
+                    }
+                } else if (btn.onclick) {
+                    botao.onclick = () => {
+                        adicionarLog("AÇÃO", btn.log)
+                        btn.onclick()
+                    }
+                }
+                opcoesEl.appendChild(botao)
+            })
+        }
+        function adicionarLog(titulo, texto) {
+            const dataHora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+            logAcoes.push({
+                hora: dataHora,
+                titulo: titulo,
+                texto: texto
+            })
+            document.getElementById('contagem-log').textContent = logAcoes.length
+        }
+        function finalizarESalvar() {
+            const relatorio = document.getElementById('relatorio-print')
+            relatorio.classList.remove('hidden')
+           
+            document.getElementById('print-responsavel').textContent = responsavel.nome
+            document.getElementById('print-tipo').textContent = responsavel.tipo
+            document.getElementById('print-data').textContent = new Date().toLocaleDateString('pt-BR')
+            document.getElementById('print-assinatura').textContent = responsavel.nome
+           
+            const logContainer = document.getElementById('print-log')
+            logContainer.innerHTML = ""
+           
+            logAcoes.forEach((acao, i) => {
+                const div = document.createElement('div')
+                div.className = "flex gap-4 border-l-4 border-blue-600 pl-4"
+                div.innerHTML = `
+                    <div class="w-20 text-xs text-slate-500">${acao.hora}</div>
+                    <div>
+                        <span class="font-bold">${acao.titulo}</span><br>
+                        <span class="text-slate-600">${acao.texto}</span>
+                    </div>
+                `
+                logContainer.appendChild(div)
+            })
+           
+            setTimeout(() => {
+                window.print()
+            }, 800)
+        }
+        function mostrarLog() {
+            let msg = "📜 REGISTRO COMPLETO\n\n"
+            logAcoes.forEach(l => msg += `${l.hora} | ${l.titulo}: ${l.texto}\n`)
+            alert(msg)
+        }
+        function reiniciarSimulacao() {
+            if (confirm("Reiniciar toda a simulação?")) {
+                location.reload()
+            }
+        }
+        function voltarPasso() {
+            if (passoAtual > 0) {
+                passoAtual--;
+                const prevId = passos[passoAtual].id;
+                renderizarPasso(prevId);
+            }
+        }
+        // ================== FUNÇÃO ALERTA COORDENAÇÃO ==================
+        function notificarCoordenacaoEContinuar() {
+            adicionarLog("ALERTA COORDENAÇÃO", "Coordenação notificada imediatamente - Equipamento não devolvido")
+            document.getElementById('alerta-coordenacao').classList.add('hidden')
+            renderizarPasso("fim")
+        }
+        // ================== FUNÇÃO FORM DEVOLUÇÃO ANEXO 9 ==================
+        function mostrarFormDevolucao() {
+            document.getElementById('equip-devolucao').textContent = equipamento
+            document.getElementById('form-devolucao').classList.remove('hidden')
+        }
+        function confirmarDevolucao() {
+            const condicao = document.getElementById('condicao-devolucao').value
+            const obs = document.getElementById('obs-devolucao').value.trim() || "Sem observações adicionais"
+            adicionarLog("ANEXO 9 - DEVOLUÇÃO", `Condição: ${condicao} | Observações: ${obs}`)
+            document.getElementById('form-devolucao').classList.add('hidden')
+            // ABRIR JANELA DE BAIXA NO CADERNO (novo passo)
+            mostrarBaixaCaderno()
+        }
+        // ================== NOVA FUNÇÃO: BAIXA NO CADERNO DE CONTROLE ==================
+        function mostrarBaixaCaderno() {
+            document.getElementById('equip-baixa').textContent = equipamento
+            document.getElementById('resp-baixa').textContent = responsavel.nome
+            document.getElementById('baixa-caderno').classList.remove('hidden')
+        }
+        function confirmarBaixaCaderno() {
+            adicionarLog("BAIXA CADERNO CONTROLE", `Devolução registrada no caderno físico da recepção por ${responsavel.nome}`)
+            document.getElementById('baixa-caderno').classList.add('hidden')
+            renderizarPasso("fim")
+        }
+        // ================== INICIALIZAÇÃO ==================
+        window.onload = function() {
+            initTailwind()
+            console.log('%c✅ Simulação de Fluxo de Empréstimo carregada com sucesso!', 'color:#3b82f6; font-size:12px')
+        }
+    </script>
+</body>
+</html>
